@@ -49,23 +49,23 @@
 | CI/CD | Jenkins(쿠버네티스 에이전트), BuildKit(맥 우선 빌드), Nexus 레지스트리 |
 
 ```mermaid
-flowchart LR
+flowchart TB
   user(["사용자"]) --> cf["Cloudflare"]
-  cf --> ing["MetalLB + ingress-nginx"]
+  gh["GitHub"] --> jenkins
 
-  subgraph cluster["홈 쿠버네티스 클러스터 (6노드)"]
-    ing --> apps["서비스 파드<br/>Spring Boot, Next.js"]
-    apps --> mysql[("MySQL InnoDB Cluster")]
-    apps --> redis[("Redis")]
-    apps --> kafka[["Kafka"]]
-    apps -. "지표, 로그" .-> obs["Prometheus, Loki, Grafana"]
+  subgraph cluster["홈 쿠버네티스 클러스터 (미니 PC 6대)"]
+    ing["MetalLB + ingress-nginx"] --> apps["서비스 파드<br/>Spring Boot, Next.js"]
     jenkins["Jenkins"] -- "배포" --> apps
     nexus["Nexus 레지스트리"] --> apps
+    apps --> mysql[("MySQL<br/>InnoDB Cluster")]
+    apps --> redis[("Redis")]
+    apps --> kafka[["Kafka"]]
+    apps -. "지표, 로그" .-> obs["Prometheus<br/>Loki, Grafana"]
   end
 
-  gh["GitHub"] --> jenkins
+  cf --> ing
   jenkins -. "이미지 빌드" .-> bk["BuildKit (맥)"]
-  bk -.-> nexus
+  bk -. "push" .-> nexus
   obs --> discord["Discord 알림"]
 ```
 
